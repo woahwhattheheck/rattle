@@ -1,0 +1,24 @@
+-- expect: accept
+-- SPDX-License-Identifier: Apache-2.0
+
+data Bool : Type 0 where
+  true : Bool
+  false : Bool
+
+fixed : 𝕀 → Type 0
+fixed = λ (x : 𝕀). hcom 0 1 (Type 0) [x = 0 ∨ x = 1 ↦ z. Bool] Bool
+
+lands : 𝕀 → Type 0
+lands = λ (x : 𝕀). hcom x 1 (Type 0) [x = 0 ∨ x = 1 ↦ z. Bool] Bool
+
+forward : Path Bool (coe 0 1 (x. fixed x) true) true
+forward = ⟨_⟩ true
+
+backward : Path Bool (coe 1 0 (x. fixed x) true) true
+backward = ⟨_⟩ true
+
+coincidentTarget : Path Bool (coe 0 1 (x. lands x) true) true
+coincidentTarget = ⟨_⟩ true
+
+coincidentSource : Path Bool (coe 1 0 (x. lands x) true) true
+coincidentSource = ⟨_⟩ true

@@ -104,6 +104,9 @@ rules! {
         "(hcom r s (P s) (coe r s [l (P l)] (elim E T b)) φ [j (coe j s [l (P l)] (elim E T (N j)))])"
     ElimFCoe "r s E L v"
         "(coe r s [z (motive E (L z) (fcoe r z [w (L w)] v))] (elim E (L r) v))"
+    CoeCompositeFullEnds "r r' A M s s' C t t' D"
+        "(let (hcom r r' (A r') (coe r r' [y (A y)] (coe s' s [z (C z)] M)))
+           [P (hcom t t' (D t') (coe t t' [y (D y)] P))])"
 }
 
 macro_rules! prims {
@@ -448,6 +451,18 @@ impl<'h> Machine<'h> {
                 let [from, to, a, phi, b] =
                     [c.get(0), c.get(1), c.get(3), phi, b].map(|v| along(self, v));
                 let at = [r, s].map(|end| [from, to, phi, b].map(|line| self.app(line, end)));
+                // Both end faces hold and all intervening walls are empty.
+                if !cfg!(antt_plain_way)
+                    && matches!((r, s), (Val::ZERO, Val::ONE) | (Val::ONE, Val::ZERO))
+                    && always == Val::BOT
+                    && meet == Val::BOT
+                    && let [[a0, a1, Val::TOP, c], [b0, b1, Val::TOP, d]] = at
+                {
+                    return self.rule(
+                        Rule::CoeCompositeFullEnds,
+                        &[r, s, a, arg, a0, a1, c, b0, b1, d],
+                    );
+                }
                 let args = [
                     &[r, s, from, to, a, b, always, meet, arg],
                     at.as_flattened(),
